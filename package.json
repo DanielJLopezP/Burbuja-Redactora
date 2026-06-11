@@ -1,0 +1,32 @@
+{
+  "name": "burbuja-redactora",
+  "version": "1.0.0",
+  "description": "Burbuja flotante que mejora la redacción de tus mensajes con IA",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "dist": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.daniel.burbuja-redactora",
+    "productName": "Burbuja Redactora",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^42.4.0",
+    "electron-builder": "^26.15.2"
+  }
+}
