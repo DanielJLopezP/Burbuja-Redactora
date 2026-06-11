@@ -94,6 +94,10 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') window.api.hidePanel();
 });
 
+window.addEventListener('focus', () => {
+  if (!viewEditor.classList.contains('hidden')) $('input-text').focus();
+});
+
 (async function init() {
   const s = await window.api.getSettings();
   $('select-type').value = s.defaultType;

@@ -31,6 +31,9 @@ function createBubble() {
     alwaysOnTop: true,
     skipTaskbar: true,
     hasShadow: false,
+    // The bubble must never take keyboard focus: it only needs mouse events,
+    // and stealing focus prevents the panel from receiving Escape/blur.
+    focusable: false,
     webPreferences: { preload: path.join(__dirname, '..', 'preload.js') },
   });
   bubbleWin.setAlwaysOnTop(true, 'screen-saver');
