@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Burbuja Redactora</title>
+<link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+<div id="card">
+
+  <section id="view-editor">
+    <header>
+      <h1>Mejorar redacción</h1>
+      <div class="header-buttons">
+        <button id="btn-settings" class="icon-btn" title="Ajustes">⚙</button>
+        <button id="btn-close" class="icon-btn" title="Cerrar">✕</button>
+      </div>
+    </header>
+
+    <textarea id="input-text" placeholder="Pega aquí tu mensaje…" spellcheck="false"></textarea>
+
+    <div class="row">
+      <label>Tipo
+        <select id="select-type">
+          <option value="correo">Correo</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="otro">Otro</option>
+        </select>
+      </label>
+      <label>Tono
+        <select id="select-tone">
+          <option value="formal">Formal</option>
+          <option value="informal">Informal</option>
+        </select>
+      </label>
+    </div>
+
+    <button id="btn-improve" class="primary">✨ Mejorar</button>
+    <p id="status" class="hidden"></p>
+
+    <div id="result-box" class="hidden">
+      <div id="result-text"></div>
+      <button id="btn-copy" class="secondary">Copiar</button>
+    </div>
+  </section>
+
+  <section id="view-settings" class="hidden">
+    <header>
+      <h1>Ajustes</h1>
+      <div class="header-buttons">
+        <button id="btn-back" class="icon-btn" title="Volver">←</button>
+      </div>
+    </header>
+
+    <label class="field">API key de OpenAI
+      <input id="input-apikey" type="password" placeholder="sk-…" spellcheck="false" />
+    </label>
+    <label class="field">Modelo
+      <input id="input-model" type="text" spellcheck="false" />
+    </label>
+    <div class="row">
+      <label>Tipo por defecto
+        <select id="select-default-type">
+          <option value="correo">Correo</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="otro">Otro</option>
+        </select>
+      </label>
+      <label>Tono por defecto
+        <select id="select-default-tone">
+          <option value="formal">Formal</option>
+          <option value="informal">Informal</option>
+        </select>
+      </label>
+    </div>
+
+    <button id="btn-save" class="primary">Guardar</button>
+    <p id="settings-status" class="hidden"></p>
+    <p class="hint">Tu clave se guarda solo en esta computadora.</p>
+  </section>
+
+</div>
+<script src="panel.js"></script>
+</body>
+</html>
