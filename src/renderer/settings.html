@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'" />
+<title>Ajustes — Burbuja Redactora</title>
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+<div class="card">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Ajustes</span>
+    </div>
+    <button id="btn-close" class="icn" title="Cerrar" aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </header>
+
+  <main class="scroll">
+
+    <section class="block">
+      <h2>Clave de OpenAI</h2>
+      <div class="field">
+        <label for="apikey">API key</label>
+        <div class="input-row">
+          <input id="apikey" type="password" placeholder="sk-…" spellcheck="false" autocomplete="off" />
+          <button id="toggle-key" class="icn" title="Mostrar / ocultar" aria-label="Mostrar u ocultar la clave">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <p class="hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          Se guarda cifrada en tu equipo. Consíguela en platform.openai.com/api-keys
+        </p>
+      </div>
+      <div class="field">
+        <label for="model">Modelo</label>
+        <input id="model" type="text" spellcheck="false" placeholder="gpt-4o-mini" />
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Estilo de redacción</h2>
+      <div class="field">
+        <label>Persona</label>
+        <div class="seg" id="seg-persona" role="group" aria-label="Persona gramatical">
+          <button data-value="">Automática</button>
+          <button data-value="primera">1ª</button>
+          <button data-value="segunda">2ª</button>
+          <button data-value="tercera">3ª</button>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Tipo por defecto</label>
+          <div class="seg seg-stack" id="seg-type" role="group" aria-label="Tipo por defecto">
+            <button data-value="correo">Correo</button>
+            <button data-value="whatsapp">WhatsApp</button>
+            <button data-value="otro">Otro</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tono por defecto</label>
+          <div class="seg seg-stack" id="seg-tone" role="group" aria-label="Tono por defecto">
+            <button data-value="formal">Formal</button>
+            <button data-value="informal">Informal</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="custom">Instrucciones personalizadas</label>
+        <textarea id="custom" rows="3" spellcheck="false"
+          placeholder="Ej.: Usa frases cortas, evita tecnicismos y firma como Daniel."></textarea>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Ejemplos de tu estilo</h2>
+      <p class="hint plain">Agrega mensajes que ya hayas escrito; la IA imitará tu forma de redactar.</p>
+      <textarea id="example-input" rows="3" spellcheck="false" placeholder="Pega aquí un mensaje de ejemplo…"></textarea>
+      <button id="add-example" class="ghost add-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Agregar ejemplo
+      </button>
+      <ul id="example-list" class="examples"></ul>
+    </section>
+
+  </main>
+
+  <footer class="savebar">
+    <span id="saved" class="saved-toast">Guardado ✓</span>
+    <button id="save" class="primary">Guardar</button>
+  </footer>
+
+</div>
+<script src="settings.js"></script>
+</body>
+</html>

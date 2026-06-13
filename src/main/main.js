@@ -1,21 +1,44 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, Menu, screen, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, screen, clipboard, safeStorage } = require('electron');
 const path = require('node:path');
 const { loadSettings, saveSettings } = require('./settings');
 const { buildSystemPrompt } = require('./prompt');
 const { improveMessage } = require('./openai');
+const { encryptApiKey, decryptApiKey } = require('./secure');
 
 const BUBBLE_SIZE = 72;
-const PANEL_W = 390;
-const PANEL_H = 580;
-const GAP = 12;
+const PANEL_W = 400;
+const PANEL_H = 560;
+const SETTINGS_W = 540;
+const SETTINGS_H = 680;
+const GAP = 14;
 
 let bubbleWin = null;
 let panelWin = null;
+let settingsWin = null;
 let panelHiddenAt = 0;
 
 const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
+
+// --- Settings with transparent API-key encryption -------------------------
+
+function readSettings() {
+  const s = loadSettings(settingsPath());
+  s.apiKey = decryptApiKey(s.apiKey, safeStorage);
+  return s;
+}
+
+function writeSettings(incoming) {
+  const toStore = { ...incoming };
+  if (typeof incoming.apiKey === 'string') {
+    toStore.apiKey = encryptApiKey(incoming.apiKey, safeStorage);
+  }
+  saveSettings(settingsPath(), toStore);
+  return readSettings();
+}
+
+// --- Windows --------------------------------------------------------------
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -62,12 +85,30 @@ function createPanel() {
   panelWin.setMenu(null);
   panelWin.loadFile(path.join(__dirname, '..', 'renderer', 'panel.html'));
   panelWin.on('blur', () => {
-    if (panelWin.isVisible()) {
+    // Don't auto-hide while the settings window is the one taking focus.
+    if (panelWin.isVisible() && !(settingsWin && settingsWin.isVisible())) {
       panelHiddenAt = Date.now();
       panelWin.hide();
     }
   });
   panelWin.on('closed', () => { panelWin = null; });
+}
+
+function createSettings() {
+  settingsWin = new BrowserWindow({
+    width: SETTINGS_W,
+    height: SETTINGS_H,
+    show: false,
+    frame: false,
+    transparent: true,
+    resizable: false,
+    alwaysOnTop: true,
+    skipTaskbar: false,
+    webPreferences: { preload: path.join(__dirname, '..', 'preload.js') },
+  });
+  settingsWin.setMenu(null);
+  settingsWin.loadFile(path.join(__dirname, '..', 'renderer', 'settings.html'));
+  settingsWin.on('closed', () => { settingsWin = null; });
 }
 
 function positionPanel() {
@@ -80,10 +121,9 @@ function positionPanel() {
   panelWin.setPosition(Math.round(x), Math.round(y));
 }
 
-function showPanel(view) {
+function showPanel() {
   if (!panelWin) createPanel();
   positionPanel();
-  if (view) panelWin.webContents.send('show-view', view);
   panelWin.show();
   panelWin.focus();
 }
@@ -98,6 +138,16 @@ function togglePanel() {
   showPanel();
 }
 
+function showSettings() {
+  if (!settingsWin) createSettings();
+  if (panelWin && panelWin.isVisible()) panelWin.hide();
+  settingsWin.center();
+  settingsWin.show();
+  settingsWin.focus();
+}
+
+// --- App lifecycle --------------------------------------------------------
+
 app.whenReady().then(() => {
   createBubble();
   createPanel();
@@ -110,10 +160,16 @@ app.whenReady().then(() => {
 
   ipcMain.on('bubble-menu', () => {
     Menu.buildFromTemplate([
-      { label: 'Ajustes', click: () => showPanel('settings') },
+      { label: 'Ajustes', click: showSettings },
       { type: 'separator' },
       { label: 'Salir', click: () => app.quit() },
     ]).popup({ window: bubbleWin });
+  });
+
+  ipcMain.on('open-settings', showSettings);
+
+  ipcMain.on('close-settings', () => {
+    if (settingsWin) settingsWin.hide();
   });
 
   ipcMain.on('hide-panel', () => {
@@ -123,9 +179,16 @@ app.whenReady().then(() => {
     }
   });
 
-  ipcMain.handle('get-settings', () => loadSettings(settingsPath()));
+  ipcMain.handle('get-settings', () => readSettings());
 
-  ipcMain.handle('save-settings', (_e, settings) => saveSettings(settingsPath(), settings));
+  ipcMain.handle('save-settings', (_e, settings) => {
+    const saved = writeSettings(settings);
+    // Let the panel refresh its default type/tone without the key.
+    if (panelWin && !panelWin.isDestroyed()) {
+      panelWin.webContents.send('settings-saved', { ...saved, apiKey: saved.apiKey ? '__set__' : '' });
+    }
+    return saved;
+  });
 
   ipcMain.handle('copy-text', (_e, text) => {
     clipboard.writeText(String(text));
@@ -133,11 +196,17 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('improve-message', async (_e, { text, type, tone }) => {
-    const settings = loadSettings(settingsPath());
+    const settings = readSettings();
     return improveMessage({
       apiKey: settings.apiKey,
       model: settings.model,
-      systemPrompt: buildSystemPrompt(type, tone),
+      systemPrompt: buildSystemPrompt({
+        type,
+        tone,
+        persona: settings.persona,
+        customPrompt: settings.customPrompt,
+        examples: settings.examples,
+      }),
       text,
     });
   });

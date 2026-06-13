@@ -3,13 +3,18 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('api', {
-  // Panel
+  // Editor panel
   improveMessage: (payload) => ipcRenderer.invoke('improve-message', payload),
-  getSettings: () => ipcRenderer.invoke('get-settings'),
-  saveSettings: (settings) => ipcRenderer.invoke('save-settings', settings),
   copyText: (text) => ipcRenderer.invoke('copy-text', text),
   hidePanel: () => ipcRenderer.send('hide-panel'),
-  onShowView: (cb) => ipcRenderer.on('show-view', (_e, view) => cb(view)),
+  openSettings: () => ipcRenderer.send('open-settings'),
+  onSettingsSaved: (cb) => ipcRenderer.on('settings-saved', (_e, data) => cb(data)),
+
+  // Settings window
+  getSettings: () => ipcRenderer.invoke('get-settings'),
+  saveSettings: (settings) => ipcRenderer.invoke('save-settings', settings),
+  closeSettings: () => ipcRenderer.send('close-settings'),
+
   // Bubble
   bubbleClick: () => ipcRenderer.send('bubble-click'),
   bubbleMove: (x, y) => ipcRenderer.send('bubble-move', x, y),

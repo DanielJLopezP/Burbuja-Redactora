@@ -2,107 +2,130 @@
 
 const $ = (id) => document.getElementById(id);
 
-const viewEditor = $('view-editor');
-const viewSettings = $('view-settings');
+const stageInput = $('input');
+const stageLoading = $('loading');
+const stageResult = $('result');
+const resultText = $('result-text');
+const controls = $('controls');
+const resultBar = $('result-bar');
+const notice = $('notice');
+const copyHint = $('copy-hint');
 
-function showView(view) {
-  const settings = view === 'settings';
-  viewSettings.classList.toggle('hidden', !settings);
-  viewEditor.classList.toggle('hidden', settings);
-  if (settings) loadSettingsForm();
+// --- Segmented controls ---------------------------------------------------
+
+function makeSegmented(el) {
+  const buttons = [...el.querySelectorAll('button')];
+  let value = buttons[0]?.dataset.value;
+  const set = (v) => {
+    const match = buttons.find((b) => b.dataset.value === v) || buttons[0];
+    value = match.dataset.value;
+    buttons.forEach((b) => b.classList.toggle('is-active', b === match));
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => set(b.dataset.value)));
+  set(value);
+  return { get: () => value, set };
 }
 
-function setStatus(el, text, cls) {
-  el.textContent = text;
-  el.className = cls || '';
-  el.classList.toggle('hidden', !text);
+const typeSeg = makeSegmented($('seg-type'));
+const toneSeg = makeSegmented($('seg-tone'));
+
+// --- View state -----------------------------------------------------------
+
+function showState(state) {
+  stageInput.classList.toggle('hidden', state !== 'input');
+  stageLoading.classList.toggle('hidden', state !== 'loading');
+  stageResult.classList.toggle('hidden', state !== 'result');
+  controls.classList.toggle('hidden', state === 'result');
+  resultBar.classList.toggle('hidden', state !== 'result');
 }
 
-// --- Editor view ---
+function setNotice(text, isError) {
+  notice.textContent = text || '';
+  notice.classList.toggle('hidden', !text);
+  notice.classList.toggle('error', !!isError);
+}
+
+// --- Improve flow ---------------------------------------------------------
 
 $('btn-improve').addEventListener('click', async () => {
-  const text = $('input-text').value.trim();
+  const text = stageInput.value.trim();
   if (!text) {
-    setStatus($('status'), 'Pega primero el mensaje que quieres mejorar.', 'error');
+    setNotice('Escribe o pega primero el mensaje que quieres mejorar.', true);
+    stageInput.focus();
     return;
   }
-  const btn = $('btn-improve');
-  btn.disabled = true;
-  setStatus($('status'), 'Mejorando tu mensaje…', 'info');
-  $('result-box').classList.add('hidden');
+  setNotice('');
+  showState('loading');
 
   const res = await window.api.improveMessage({
     text,
-    type: $('select-type').value,
-    tone: $('select-tone').value,
+    type: typeSeg.get(),
+    tone: toneSeg.get(),
   });
 
-  btn.disabled = false;
   if (res.ok) {
-    setStatus($('status'), '', '');
-    $('result-text').textContent = res.result;
-    $('result-box').classList.remove('hidden');
+    resultText.textContent = res.result;
+    resetCopyHint();
+    showState('result');
   } else {
-    setStatus($('status'), res.message, 'error');
-    if (res.code === 'missing_key' || res.code === 'invalid_key') showView('settings');
+    showState('input');
+    setNotice(res.message, true);
+    if (res.code === 'missing_key' || res.code === 'invalid_key') {
+      window.api.openSettings();
+    }
   }
 });
 
-$('btn-copy').addEventListener('click', async () => {
-  await window.api.copyText($('result-text').textContent);
-  const btn = $('btn-copy');
-  btn.textContent = '¡Copiado!';
-  setTimeout(() => { btn.textContent = 'Copiar'; }, 1500);
+$('btn-back').addEventListener('click', () => {
+  setNotice('');
+  showState('input');
+  stageInput.focus();
 });
 
-$('btn-settings').addEventListener('click', () => showView('settings'));
-$('btn-close').addEventListener('click', () => window.api.hidePanel());
+// --- Select-to-copy -------------------------------------------------------
 
-// --- Settings view ---
-
-async function loadSettingsForm() {
-  const s = await window.api.getSettings();
-  $('input-apikey').value = s.apiKey;
-  $('input-model').value = s.model;
-  $('select-default-type').value = s.defaultType;
-  $('select-default-tone').value = s.defaultTone;
+function resetCopyHint() {
+  copyHint.textContent = 'Selecciona el texto para copiarlo';
+  copyHint.classList.remove('copied');
 }
 
-$('btn-save').addEventListener('click', async () => {
-  const saved = await window.api.saveSettings({
-    apiKey: $('input-apikey').value.trim(),
-    model: $('input-model').value.trim() || 'gpt-4o-mini',
-    defaultType: $('select-default-type').value,
-    defaultTone: $('select-default-tone').value,
-  });
-  $('select-type').value = saved.defaultType;
-  $('select-tone').value = saved.defaultTone;
-  setStatus($('settings-status'), 'Guardado ✓', 'ok');
-  setTimeout(() => {
-    setStatus($('settings-status'), '', '');
-    showView('editor');
-  }, 900);
+resultText.addEventListener('mouseup', async () => {
+  const selected = (window.getSelection()?.toString() || '').trim();
+  if (!selected) return;
+  await window.api.copyText(selected);
+  copyHint.textContent = '✓ Copiado al portapapeles';
+  copyHint.classList.add('copied');
 });
 
-$('btn-back').addEventListener('click', () => showView('editor'));
+// --- Header actions -------------------------------------------------------
 
-// --- Global ---
-
-window.api.onShowView((view) => showView(view));
+$('btn-settings').addEventListener('click', () => window.api.openSettings());
+$('btn-close').addEventListener('click', () => window.api.hidePanel());
 
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') window.api.hidePanel();
 });
 
 window.addEventListener('focus', () => {
-  if (!viewEditor.classList.contains('hidden')) $('input-text').focus();
+  if (!stageInput.classList.contains('hidden')) stageInput.focus();
+});
+
+// --- Defaults / settings sync --------------------------------------------
+
+function applyDefaults(s) {
+  if (s.defaultType) typeSeg.set(s.defaultType);
+  if (s.defaultTone) toneSeg.set(s.defaultTone);
+}
+
+window.api.onSettingsSaved((s) => {
+  applyDefaults(s);
+  if (s.apiKey === '__set__') setNotice('');
 });
 
 (async function init() {
   const s = await window.api.getSettings();
-  $('select-type').value = s.defaultType;
-  $('select-tone').value = s.defaultTone;
+  applyDefaults(s);
   if (!s.apiKey) {
-    setStatus($('status'), 'Para empezar, configura tu API key en los ajustes (⚙).', 'info');
+    setNotice('Para empezar, agrega tu clave de OpenAI en Ajustes (arriba a la derecha).');
   }
 })();

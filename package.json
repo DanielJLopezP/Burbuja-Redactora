@@ -4,14 +4,20 @@
   "description": "Burbuja flotante que mejora la redacción de tus mensajes con IA",
   "main": "src/main/main.js",
   "license": "MIT",
+  "author": {
+    "name": "Daniel López",
+    "email": "daniel.lopez.condor@gmail.com"
+  },
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "dist": "electron-builder --win"
+    "make-icon": "node scripts/make-icon.js",
+    "dist": "npm run make-icon && electron-builder --win"
   },
   "build": {
     "appId": "com.daniel.burbuja-redactora",
     "productName": "Burbuja Redactora",
+    "copyright": "Copyright © 2026 Daniel López",
     "files": [
       "src/**/*",
       "package.json"
@@ -23,11 +29,15 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": "always",
+      "shortcutName": "Burbuja Redactora"
     }
   },
   "devDependencies": {
     "electron": "^42.4.0",
-    "electron-builder": "^26.15.2"
+    "electron-builder": "^26.15.2",
+    "png-to-ico": "^3.0.1",
+    "sharp": "^0.35.1"
   }
 }
