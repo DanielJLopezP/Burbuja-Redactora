@@ -14,12 +14,21 @@ test('returns defaults when file does not exist', () => {
   assert.deepStrictEqual(s, DEFAULT_SETTINGS);
 });
 
-test('save then load round-trips', () => {
+test('defaults expose all configurable fields', () => {
+  assert.deepStrictEqual(Object.keys(DEFAULT_SETTINGS).sort(), [
+    'apiKey', 'customPrompt', 'defaultTone', 'defaultType', 'examples', 'model', 'persona',
+  ]);
+  assert.deepStrictEqual(DEFAULT_SETTINGS.examples, []);
+});
+
+test('save then load round-trips all fields', () => {
   const file = path.join(dir, 'settings.json');
-  saveSettings(file, { apiKey: 'sk-abc', model: 'gpt-4o', defaultType: 'whatsapp', defaultTone: 'informal' });
-  assert.deepStrictEqual(loadSettings(file), {
+  const value = {
     apiKey: 'sk-abc', model: 'gpt-4o', defaultType: 'whatsapp', defaultTone: 'informal',
-  });
+    persona: 'tercera', customPrompt: 'Sé conciso.', examples: ['uno', 'dos'],
+  };
+  saveSettings(file, value);
+  assert.deepStrictEqual(loadSettings(file), value);
 });
 
 test('returns defaults when file is corrupted', () => {
@@ -34,7 +43,21 @@ test('merges partial file with defaults and drops unknown keys', () => {
   const s = loadSettings(file);
   assert.strictEqual(s.apiKey, 'sk-x');
   assert.strictEqual(s.model, DEFAULT_SETTINGS.model);
+  assert.strictEqual(s.persona, DEFAULT_SETTINGS.persona);
+  assert.deepStrictEqual(s.examples, []);
   assert.strictEqual('hacker' in s, false);
+});
+
+test('keeps only string entries inside examples array', () => {
+  const file = path.join(dir, 'settings.json');
+  fs.writeFileSync(file, JSON.stringify({ examples: ['ok', 5, null, 'bien', { x: 1 }] }));
+  assert.deepStrictEqual(loadSettings(file).examples, ['ok', 'bien']);
+});
+
+test('ignores examples when it is not an array', () => {
+  const file = path.join(dir, 'settings.json');
+  fs.writeFileSync(file, JSON.stringify({ examples: 'no soy array' }));
+  assert.deepStrictEqual(loadSettings(file).examples, []);
 });
 
 test('saveSettings creates parent directory and ignores unknown keys', () => {
@@ -43,4 +66,11 @@ test('saveSettings creates parent directory and ignores unknown keys', () => {
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.strictEqual(raw.apiKey, 'k');
   assert.strictEqual('extra' in raw, false);
+});
+
+test('returned defaults are isolated copies (mutating examples does not leak)', () => {
+  const a = loadSettings(path.join(dir, 'none.json'));
+  a.examples.push('mutado');
+  const b = loadSettings(path.join(dir, 'none.json'));
+  assert.deepStrictEqual(b.examples, []);
 });

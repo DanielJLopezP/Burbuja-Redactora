@@ -32,17 +32,55 @@ const TONES = {
   },
 };
 
-function buildSystemPrompt(type, tone) {
+const PERSONAS = {
+  primera: {
+    label: 'Primera persona',
+    instruction: 'Redacta en primera persona (yo / nosotros).',
+  },
+  segunda: {
+    label: 'Segunda persona',
+    instruction: 'Redacta dirigiéndote al lector en segunda persona (tú / usted).',
+  },
+  tercera: {
+    label: 'Tercera persona',
+    instruction: 'Redacta en tercera persona, de forma impersonal (él / ella / ellos).',
+  },
+};
+
+function buildSystemPrompt({ type, tone, persona, customPrompt, examples } = {}) {
   const typeDef = MESSAGE_TYPES[type] || MESSAGE_TYPES.otro;
   const toneDef = TONES[tone] || TONES.formal;
-  return [
+
+  const parts = [
     'Eres un asistente experto en redacción. El usuario te dará un mensaje y tu trabajo es mejorar su',
     'redacción: corrige ortografía y gramática, mejora la claridad y el flujo, y conserva el significado',
     'y el idioma original del mensaje.',
     typeDef.instruction,
     toneDef.instruction,
-    'Responde únicamente el texto mejorado, sin explicaciones, sin comillas y sin comentarios adicionales.',
-  ].join(' ');
+  ];
+
+  if (PERSONAS[persona]) parts.push(PERSONAS[persona].instruction);
+
+  if (typeof customPrompt === 'string' && customPrompt.trim()) {
+    parts.push(`Instrucciones adicionales del usuario: ${customPrompt.trim()}`);
+  }
+
+  const cleanExamples = Array.isArray(examples)
+    ? examples.filter((e) => typeof e === 'string' && e.trim())
+    : [];
+  if (cleanExamples.length) {
+    parts.push(
+      'A continuación tienes ejemplos del estilo de escritura del usuario; imita su tono, registro y forma ' +
+        'sin copiar su contenido literal:'
+    );
+    cleanExamples.forEach((e, i) => parts.push(`Ejemplo ${i + 1}: ${e.trim()}`));
+  }
+
+  parts.push(
+    'Responde únicamente el texto mejorado, sin explicaciones, sin comillas y sin comentarios adicionales.'
+  );
+
+  return parts.join(' ');
 }
 
-module.exports = { buildSystemPrompt, MESSAGE_TYPES, TONES };
+module.exports = { buildSystemPrompt, MESSAGE_TYPES, TONES, PERSONAS };
