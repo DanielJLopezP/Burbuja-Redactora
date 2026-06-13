@@ -47,6 +47,23 @@ test('ignores examples that are empty or whitespace', () => {
   assert.doesNotMatch(p, /ejemplo \d/i);
 });
 
+test('length option: breve and detallada change guidance, original keeps length', () => {
+  assert.match(buildSystemPrompt({ length: 'breve' }), /breve|conciso/i);
+  assert.match(buildSystemPrompt({ length: 'detallada' }), /desarroll|detalla/i);
+  assert.match(buildSystemPrompt({ length: 'original' }), /longitud similar/i);
+});
+
+test('language option forces output language', () => {
+  assert.match(buildSystemPrompt({ language: 'es' }), /en español/i);
+  assert.match(buildSystemPrompt({ language: 'en' }), /en inglés|English/i);
+  assert.doesNotMatch(buildSystemPrompt({ language: 'auto' }), /devuelve el resultado en (español|inglés)/i);
+});
+
+test('noInvent on adds a do-not-invent instruction; off does not', () => {
+  assert.match(buildSystemPrompt({ noInvent: 'on' }), /no inventes/i);
+  assert.doesNotMatch(buildSystemPrompt({ noInvent: 'off' }), /no inventes/i);
+});
+
 test('always instructs to return only the improved text', () => {
   const p = buildSystemPrompt({ type: 'correo', tone: 'formal' });
   assert.match(p, /únicamente el texto mejorado/i);

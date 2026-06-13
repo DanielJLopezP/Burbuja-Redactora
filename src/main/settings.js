@@ -11,9 +11,16 @@ const DEFAULT_SETTINGS = Object.freeze({
   persona: '',
   customPrompt: '',
   examples: [],
+  length: 'original',
+  language: 'auto',
+  noInvent: 'on',
+  creativity: 'media',
 });
 
-const STRING_KEYS = ['apiKey', 'model', 'defaultType', 'defaultTone', 'persona', 'customPrompt'];
+const STRING_KEYS = [
+  'apiKey', 'model', 'defaultType', 'defaultTone', 'persona', 'customPrompt',
+  'length', 'language', 'noInvent', 'creativity',
+];
 
 function pickKnown(obj) {
   const out = {};

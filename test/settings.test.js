@@ -16,7 +16,8 @@ test('returns defaults when file does not exist', () => {
 
 test('defaults expose all configurable fields', () => {
   assert.deepStrictEqual(Object.keys(DEFAULT_SETTINGS).sort(), [
-    'apiKey', 'customPrompt', 'defaultTone', 'defaultType', 'examples', 'model', 'persona',
+    'apiKey', 'creativity', 'customPrompt', 'defaultTone', 'defaultType', 'examples',
+    'language', 'length', 'model', 'noInvent', 'persona',
   ]);
   assert.deepStrictEqual(DEFAULT_SETTINGS.examples, []);
 });
@@ -26,6 +27,7 @@ test('save then load round-trips all fields', () => {
   const value = {
     apiKey: 'sk-abc', model: 'gpt-4o', defaultType: 'whatsapp', defaultTone: 'informal',
     persona: 'tercera', customPrompt: 'Sé conciso.', examples: ['uno', 'dos'],
+    length: 'breve', language: 'es', noInvent: 'off', creativity: 'alta',
   };
   saveSettings(file, value);
   assert.deepStrictEqual(loadSettings(file), value);

@@ -15,20 +15,12 @@ html, body {
   border-radius: 50%;
   background: linear-gradient(145deg, #9CB080 0%, #618764 45%, #2B5748 100%);
   border: 1px solid rgba(156, 176, 128, 0.5);
-  box-shadow:
-    0 6px 18px rgba(20, 32, 26, 0.5),
-    inset 0 1px 1px rgba(255, 255, 255, 0.18);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.12s ease;
 }
-#bubble:hover {
-  transform: scale(1.07);
-  box-shadow:
-    0 8px 22px rgba(20, 32, 26, 0.55),
-    inset 0 1px 1px rgba(255, 255, 255, 0.22);
-}
+#bubble:hover { transform: scale(1.07); }
 #bubble:active { transform: scale(0.98); }
 #bubble svg { width: 26px; height: 26px; pointer-events: none; }

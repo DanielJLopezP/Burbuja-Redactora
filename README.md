@@ -24,9 +24,14 @@ Los ajustes abren en una ventana aparte (icono de engranaje o clic derecho → A
 - **Modelo**: por defecto `gpt-4o-mini`.
 - **Persona**: automática / primera / segunda / tercera persona.
 - **Tipo y tono por defecto**.
+- **Longitud**: original / breve / detallada.
+- **Idioma**: automático / español / inglés.
+- **Creatividad**: baja / media / alta.
+- **No inventar datos**: si falta información, la deja entre corchetes en vez de inventarla.
 - **Instrucciones personalizadas**: un prompt propio para guiar la redacción.
 - **Ejemplos de tu estilo**: agrega mensajes que hayas escrito y la IA imitará tu
   forma de redactar.
+- **Ayuda**: versión, creador y términos de uso.
 
 ## Privacidad y seguridad
 
@@ -51,4 +56,7 @@ npm run dist       # generar instalador de Windows (carpeta dist/)
 
 ## Licencia
 
-MIT — ver [LICENSE](LICENSE).
+Aplicación de **uso libre y gratuito**, creada por **Danimex** y compartida con la
+comunidad. Prohibida su venta o distribución comercial; cualquier redistribución
+u obra derivada requiere autorización expresa del autor. Ver [LICENSE](LICENSE)
+para los términos completos.

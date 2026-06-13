@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('api', {
   getSettings: () => ipcRenderer.invoke('get-settings'),
   saveSettings: (settings) => ipcRenderer.invoke('save-settings', settings),
   closeSettings: () => ipcRenderer.send('close-settings'),
+  getAppInfo: () => ipcRenderer.invoke('get-app-info'),
 
   // Bubble
   bubbleClick: () => ipcRenderer.send('bubble-click'),

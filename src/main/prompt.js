@@ -47,7 +47,18 @@ const PERSONAS = {
   },
 };
 
-function buildSystemPrompt({ type, tone, persona, customPrompt, examples } = {}) {
+const LENGTHS = {
+  original: 'Conserva una longitud similar a la del mensaje original; no lo alargues innecesariamente.',
+  breve: 'Sé breve y conciso: ve directo al punto y elimina lo superfluo.',
+  detallada: 'Puedes desarrollar y detallar más el mensaje para que quede completo.',
+};
+
+const LANGUAGES = {
+  es: 'Devuelve el resultado en español.',
+  en: 'Devuelve el resultado en inglés (English).',
+};
+
+function buildSystemPrompt({ type, tone, persona, customPrompt, examples, length, language, noInvent } = {}) {
   const typeDef = MESSAGE_TYPES[type] || MESSAGE_TYPES.otro;
   const toneDef = TONES[tone] || TONES.formal;
 
@@ -57,7 +68,17 @@ function buildSystemPrompt({ type, tone, persona, customPrompt, examples } = {})
     'y el idioma original del mensaje.',
     typeDef.instruction,
     toneDef.instruction,
+    LENGTHS[length] || LENGTHS.original,
   ];
+
+  if (LANGUAGES[language]) parts.push(LANGUAGES[language]);
+
+  if (noInvent !== 'off') {
+    parts.push(
+      'No inventes datos, nombres, cifras ni información que no esté en el mensaje original; ' +
+        'si falta algún dato, déjalo indicado entre corchetes.'
+    );
+  }
 
   if (PERSONAS[persona]) parts.push(PERSONAS[persona].instruction);
 

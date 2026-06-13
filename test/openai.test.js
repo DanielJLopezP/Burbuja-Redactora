@@ -29,6 +29,19 @@ test('success extracts trimmed message content and sends key + payload', async (
   assert.deepStrictEqual(body.messages[1], { role: 'user', content: 'hola' });
 });
 
+test('includes temperature in the body only when given as a number', async () => {
+  let body;
+  const fetchImpl = async (_url, opts) => {
+    body = JSON.parse(opts.body);
+    return { ok: true, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) };
+  };
+  await improveMessage({ ...base, temperature: 0.2, fetchImpl });
+  assert.strictEqual(body.temperature, 0.2);
+
+  await improveMessage({ ...base, fetchImpl });
+  assert.strictEqual('temperature' in body, false);
+});
+
 test('401 maps to invalid_key', async () => {
   const fetchImpl = async () => ({ ok: false, status: 401, json: async () => ({}) });
   const r = await improveMessage({ ...base, fetchImpl });

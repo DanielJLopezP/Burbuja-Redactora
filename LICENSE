@@ -1,21 +1,31 @@
-MIT License
+Licencia de Uso — Burbuja Redactora
+Copyright (c) 2026 Danimex. Todos los derechos reservados.
 
-Copyright (c) 2026 Daniel López
+Esta aplicación se distribuye de forma LIBRE Y GRATUITA y se comparte con la
+comunidad. Al usarla, aceptas los siguientes términos:
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Uso permitido
+   - Puedes usar la aplicación de forma personal y gratuita.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Restricciones
+   - Queda PROHIBIDO vender la aplicación o distribuirla con fines comerciales.
+   - No se permite redistribuirla, publicarla, sublicenciarla ni crear obras
+     derivadas sin la autorización expresa y por escrito de Danimex.
+   - Vender o distribuir esta aplicación sin autorización constituye una
+     infracción de esta licencia. La responsabilidad recae exclusivamente sobre
+     quien realice dicho acto, no sobre el autor.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Confidencialidad y datos
+   - El texto que el usuario redacta no es almacenado ni compartido por la
+     aplicación. Únicamente se envía a la API de OpenAI, mediante la clave del
+     propio usuario, con el fin de procesarlo.
+   - La clave de API del usuario se guarda cifrada en su propio equipo.
+
+4. Sin garantía
+   - El software se proporciona "TAL CUAL", sin garantías de ningún tipo,
+     expresas o implícitas. En ningún caso el autor será responsable de
+     reclamaciones, daños u otras responsabilidades derivadas del uso del
+     software o de los servicios de terceros (OpenAI).
+
+Para solicitar autorización de distribución o cualquier otro uso no contemplado
+aquí, contacta con el autor (Danimex).

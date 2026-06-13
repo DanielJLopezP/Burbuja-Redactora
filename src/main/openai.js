@@ -3,7 +3,7 @@
 const API_URL = 'https://api.openai.com/v1/chat/completions';
 const TIMEOUT_MS = 60000;
 
-async function improveMessage({ apiKey, model, systemPrompt, text, fetchImpl = fetch }) {
+async function improveMessage({ apiKey, model, systemPrompt, text, temperature, fetchImpl = fetch }) {
   if (!apiKey || !apiKey.trim()) {
     return {
       ok: false,
@@ -11,6 +11,15 @@ async function improveMessage({ apiKey, model, systemPrompt, text, fetchImpl = f
       message: 'No hay API key configurada. Abre los ajustes (⚙) y pega tu clave de OpenAI.',
     };
   }
+
+  const payload = {
+    model,
+    messages: [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: text },
+    ],
+  };
+  if (typeof temperature === 'number') payload.temperature = temperature;
 
   let res;
   try {
@@ -20,13 +29,7 @@ async function improveMessage({ apiKey, model, systemPrompt, text, fetchImpl = f
         'Content-Type': 'application/json',
         Authorization: `Bearer ${apiKey.trim()}`,
       },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: text },
-        ],
-      }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {

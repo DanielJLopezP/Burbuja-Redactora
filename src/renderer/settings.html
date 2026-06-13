@@ -72,6 +72,39 @@
           </div>
         </div>
       </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Longitud</label>
+          <div class="seg seg-stack" id="seg-length" role="group" aria-label="Longitud">
+            <button data-value="original">Original</button>
+            <button data-value="breve">Breve</button>
+            <button data-value="detallada">Detallada</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Idioma</label>
+          <div class="seg seg-stack" id="seg-language" role="group" aria-label="Idioma">
+            <button data-value="auto">Automático</button>
+            <button data-value="es">Español</button>
+            <button data-value="en">Inglés</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Creatividad</label>
+        <div class="seg" id="seg-creativity" role="group" aria-label="Creatividad">
+          <button data-value="baja">Baja</button>
+          <button data-value="media">Media</button>
+          <button data-value="alta">Alta</button>
+        </div>
+      </div>
+      <div class="field toggle-field">
+        <div class="toggle-text">
+          <label>No inventar datos</label>
+          <p class="sub">Si falta información, la deja entre corchetes en vez de inventarla.</p>
+        </div>
+        <button id="toggle-noinvent" class="switch" role="switch" aria-checked="true" aria-label="No inventar datos"></button>
+      </div>
       <div class="field">
         <label for="custom">Instrucciones personalizadas</label>
         <textarea id="custom" rows="3" spellcheck="false"
@@ -88,6 +121,35 @@
         Agregar ejemplo
       </button>
       <ul id="example-list" class="examples"></ul>
+    </section>
+
+    <section class="block about">
+      <h2>Ayuda</h2>
+      <div class="about-row"><span>Aplicación</span><span>Burbuja Redactora</span></div>
+      <div class="about-row"><span>Versión</span><span id="app-version">—</span></div>
+      <div class="about-row"><span>Creador</span><span>Danimex</span></div>
+      <div class="about-row"><span>Licencia</span><span>Uso libre y gratuito</span></div>
+
+      <details class="terms">
+        <summary>Términos de uso y confidencialidad</summary>
+        <div class="terms-body">
+          <p>Burbuja Redactora es una aplicación de <strong>uso libre y gratuito</strong>,
+          creada por <strong>Danimex</strong> y compartida con la comunidad.</p>
+          <ul>
+            <li>Puedes usarla de forma personal y gratuita.</li>
+            <li>Está <strong>prohibido venderla</strong> o distribuirla con fines comerciales.</li>
+            <li>No se permite redistribuirla, publicarla ni crear obras derivadas sin la
+            autorización expresa de Danimex.</li>
+            <li>Vender o distribuir esta aplicación sin autorización constituye una infracción
+            y es responsabilidad de quien lo haga, no del autor.</li>
+            <li>El software se entrega «tal cual», sin garantías de ningún tipo.</li>
+          </ul>
+          <p><strong>Confidencialidad:</strong> el texto que redactas no se almacena ni se
+          comparte por la aplicación; únicamente se envía a OpenAI, con tu propia clave, para
+          procesarlo. Tu clave se guarda cifrada en tu equipo.</p>
+          <p class="copyright">© 2026 Danimex. Todos los derechos reservados.</p>
+        </div>
+      </details>
     </section>
 
   </main>

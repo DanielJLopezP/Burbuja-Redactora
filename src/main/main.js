@@ -44,6 +44,12 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
+// This is a tiny utility UI; software compositing is plenty and avoids spawning
+// a separate GPU process, lowering the process count and memory footprint.
+app.disableHardwareAcceleration();
+
+const CREATIVITY_TEMP = { baja: 0.2, media: 0.6, alta: 0.9 };
+
 function createBubble() {
   bubbleWin = new BrowserWindow({
     width: BUBBLE_SIZE,
@@ -149,8 +155,9 @@ function showSettings() {
 // --- App lifecycle --------------------------------------------------------
 
 app.whenReady().then(() => {
+  // Only the bubble exists at startup; the panel is created on first use to
+  // keep the idle process/memory footprint low.
   createBubble();
-  createPanel();
 
   ipcMain.on('bubble-click', togglePanel);
 
@@ -195,17 +202,27 @@ app.whenReady().then(() => {
     return true;
   });
 
+  ipcMain.handle('get-app-info', () => ({
+    version: app.getVersion(),
+    creator: 'Danimex',
+    name: app.getName(),
+  }));
+
   ipcMain.handle('improve-message', async (_e, { text, type, tone }) => {
     const settings = readSettings();
     return improveMessage({
       apiKey: settings.apiKey,
       model: settings.model,
+      temperature: CREATIVITY_TEMP[settings.creativity] ?? CREATIVITY_TEMP.media,
       systemPrompt: buildSystemPrompt({
         type,
         tone,
         persona: settings.persona,
         customPrompt: settings.customPrompt,
         examples: settings.examples,
+        length: settings.length,
+        language: settings.language,
+        noInvent: settings.noInvent,
       }),
       text,
     });

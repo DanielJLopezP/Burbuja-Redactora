@@ -20,6 +20,20 @@ function makeSegmented(el) {
 const personaSeg = makeSegmented($('seg-persona'));
 const typeSeg = makeSegmented($('seg-type'));
 const toneSeg = makeSegmented($('seg-tone'));
+const lengthSeg = makeSegmented($('seg-length'));
+const languageSeg = makeSegmented($('seg-language'));
+const creativitySeg = makeSegmented($('seg-creativity'));
+
+// No-invent toggle (stores 'on' / 'off')
+const noInventBtn = $('toggle-noinvent');
+function setNoInvent(on) {
+  noInventBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+  noInventBtn.classList.toggle('is-on', on);
+}
+function getNoInvent() {
+  return noInventBtn.getAttribute('aria-checked') === 'true' ? 'on' : 'off';
+}
+noInventBtn.addEventListener('click', () => setNoInvent(getNoInvent() === 'off'));
 
 // --- Examples -------------------------------------------------------------
 
@@ -85,8 +99,15 @@ async function load() {
   personaSeg.set(s.persona || '');
   typeSeg.set(s.defaultType || 'correo');
   toneSeg.set(s.defaultTone || 'formal');
+  lengthSeg.set(s.length || 'original');
+  languageSeg.set(s.language || 'auto');
+  creativitySeg.set(s.creativity || 'media');
+  setNoInvent((s.noInvent || 'on') !== 'off');
   examples = Array.isArray(s.examples) ? [...s.examples] : [];
   renderExamples();
+
+  const info = await window.api.getAppInfo();
+  $('app-version').textContent = info.version;
 }
 
 $('save').addEventListener('click', async () => {
@@ -96,6 +117,10 @@ $('save').addEventListener('click', async () => {
     persona: personaSeg.get(),
     defaultType: typeSeg.get(),
     defaultTone: toneSeg.get(),
+    length: lengthSeg.get(),
+    language: languageSeg.get(),
+    creativity: creativitySeg.get(),
+    noInvent: getNoInvent(),
     customPrompt: $('custom').value.trim(),
     examples,
   });

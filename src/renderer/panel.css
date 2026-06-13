@@ -52,9 +52,9 @@
   flex: 1;
   overflow-y: auto;
   white-space: pre-wrap;
-  font-family: var(--font-serif);
-  font-size: 14.5px;
-  line-height: 1.62;
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--paper);
   background: var(--field);
   border: 1px solid var(--line);
